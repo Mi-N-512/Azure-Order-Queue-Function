@@ -26,14 +26,14 @@ namespace FunctionToQueue
                 return new BadRequestObjectResult("Pass an 'order' in the query string.");
             }
 
-            string connectionString = Environment.GetEnvironmentVariable("AzureWebJobsStorage");
+            string connectionString = FunctionStorageSettings.Require("AzureWebJobsStorage");
 
             try
             {
                 CloudStorageAccount storageAccount = CloudStorageAccount.Parse(connectionString);
                 CloudQueueClient queueClient = storageAccount.CreateCloudQueueClient();
 
-                CloudQueue queue = queueClient.GetQueueReference("orderqueue");
+                CloudQueue queue = queueClient.GetQueueReference(FunctionStorageSettings.Require("QueueName"));
                 await queue.CreateIfNotExistsAsync();
 
                 CloudQueueMessage queueMessage = new CloudQueueMessage(message);
